@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- 安全標頭 -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://sheets.googleapis.com https://generativelanguage.googleapis.com https://raw.githubusercontent.com; form-action 'self'; base-uri 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://sheets.googleapis.com https://generativelanguage.googleapis.com https://raw.githubusercontent.com; frame-src https://www.youtube.com; media-src https://www.youtube.com https://*.googlevideo.com; form-action 'self'; base-uri 'self';">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta http-equiv="X-Frame-Options" content="DENY">
     <meta http-equiv="X-XSS-Protection" content="1; mode=block">
@@ -52,6 +52,81 @@
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: var(--bg-abyss); }
         ::-webkit-scrollbar-thumb { background: var(--accent-blood-dim); border-radius: 4px; }
+
+        /* BGM 音樂控制面板 */
+        .bgm-float-btn {
+            position: fixed; bottom: 20px; right: 20px; z-index: 1000;
+            width: 48px; height: 48px; border-radius: 50%;
+            background: var(--accent-blood); color: white;
+            border: 2px solid var(--accent-gold); cursor: pointer;
+            font-size: 1.3rem; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 15px rgba(196, 30, 58, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .bgm-float-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(196, 30, 58, 0.6); }
+        .bgm-float-btn.playing { animation: bgm-pulse 2s ease-in-out infinite; }
+        @keyframes bgm-pulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(196, 30, 58, 0.4); }
+            50% { box-shadow: 0 4px 25px rgba(212, 160, 32, 0.6); }
+        }
+        .bgm-panel {
+            position: fixed; bottom: 80px; right: 20px; z-index: 999;
+            width: 320px; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: var(--radius);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            transform: translateX(360px); opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .bgm-panel.open { transform: translateX(0); opacity: 1; pointer-events: all; }
+        .bgm-panel-header {
+            background: linear-gradient(135deg, var(--accent-blood-dim), var(--bg-deep));
+            padding: 12px 15px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--accent-gold);
+        }
+        .bgm-panel-header h4 { color: var(--accent-gold); font-size: 0.9rem; margin: 0; }
+        .bgm-player-wrap {
+            width: 100%; aspect-ratio: 16/9; background: #000; position: relative; overflow: hidden;
+        }
+        .bgm-controls {
+            padding: 12px 15px; display: flex; align-items: center; justify-content: center; gap: 12px;
+        }
+        .bgm-controls button {
+            background: none; border: 1px solid var(--border); color: var(--text-primary);
+            width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+            font-size: 1rem; display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .bgm-controls button:hover { background: var(--bg-hover); border-color: var(--accent-gold); }
+        .bgm-controls button.active { background: var(--accent-blood); border-color: var(--accent-blood); }
+        .bgm-track-info {
+            padding: 8px 15px; text-align: center; font-size: 0.8rem;
+            color: var(--text-secondary); border-top: 1px solid var(--border);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .bgm-volume {
+            padding: 8px 15px 12px; display: flex; align-items: center; gap: 8px;
+            font-size: 0.8rem; color: var(--text-dim);
+        }
+        .bgm-volume input[type="range"] {
+            flex: 1; height: 4px; -webkit-appearance: none;
+            background: var(--border); border-radius: 2px; outline: none;
+        }
+        .bgm-volume input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 14px; height: 14px;
+            border-radius: 50%; background: var(--accent-gold); cursor: pointer;
+        }
+        .bgm-playlist {
+            max-height: 200px; overflow-y: auto; border-top: 1px solid var(--border);
+        }
+        .bgm-playlist-item {
+            padding: 8px 15px; font-size: 0.8rem; color: var(--text-secondary);
+            cursor: pointer; transition: background 0.2s; display: flex; align-items: center; gap: 8px;
+        }
+        .bgm-playlist-item:hover { background: var(--bg-hover); }
+        .bgm-playlist-item.active { color: var(--accent-gold); background: rgba(212, 160, 32, 0.1); }
+        .bgm-playlist-item .track-num { color: var(--text-dim); min-width: 20px; }
 
         /* Header */
         header {
@@ -619,6 +694,31 @@
 <div class="loading-overlay" id="loadingOverlay">
     <div class="spinner"></div>
     <div class="loading-text" id="loadingText">處理中...</div>
+</div>
+
+<!-- BGM 音樂系統 -->
+<button class="bgm-float-btn" id="bgmFloatBtn" onclick="bgmTogglePanel()" title="BGM 音樂控制">&#9835;</button>
+<div class="bgm-panel" id="bgmPanel">
+    <div class="bgm-panel-header">
+        <h4>&#9835; BGM 音樂</h4>
+        <button onclick="bgmTogglePanel()" style="background:none; border:none; color:var(--text-secondary); cursor:pointer; font-size:1rem;">&#10005;</button>
+    </div>
+    <div class="bgm-player-wrap">
+        <div id="bgm-yt-player"></div>
+    </div>
+    <div class="bgm-track-info" id="bgmTrackInfo">選擇曲目開始播放</div>
+    <div class="bgm-controls">
+        <button onclick="bgmPrev()" title="上一曲">&#9198;</button>
+        <button onclick="bgmPlayPause()" id="bgmPlayBtn" title="播放/暫停">&#9654;</button>
+        <button onclick="bgmNext()" title="下一曲">&#9197;</button>
+        <button onclick="bgmToggleLoop()" id="bgmLoopBtn" class="active" title="循環播放">&#128257;</button>
+    </div>
+    <div class="bgm-volume">
+        <span>&#128264;</span>
+        <input type="range" id="bgmVolume" min="0" max="100" value="30" oninput="bgmSetVolume(this.value)">
+        <span id="bgmVolLabel">30</span>
+    </div>
+    <div class="bgm-playlist" id="bgmPlaylist"></div>
 </div>
 
 <script>
@@ -2397,6 +2497,189 @@ function showLoading(text) {
 function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
 function showError(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.classList.add('show'); }
 function hideError(id) { document.getElementById(id).classList.remove('show'); }
+
+// ===== BGM 音樂系統 (YouTube IFrame API) =====
+const BGM_PLAYLIST = [
+    { id: 'L6LRpRuGRg4', title: 'Buddha' },
+    { id: 'bx9v3IPx4f0', title: 'Flora sicut rosa' },
+    { id: 'Ufp1IhsowAM', title: 'Limbus OST Collection I' },
+    { id: 'CO-BWCCfWhg', title: 'Limbus OST Collection II' },
+    { id: 'VpgIS7ALSuI', title: 'Limbus OST Collection III' },
+    { id: 'J_ItyVugeYk', title: 'Battle Theme 1 (Studio EIM)' },
+    { id: '_trviktAUZ4', title: 'Battle Theme 2 (Studio EIM)' },
+    { id: 'vOlhrVAoQ1s', title: 'Battle Theme 3 (Studio EIM)' },
+];
+
+const bgmState = {
+    player: null,
+    isReady: false,
+    currentIndex: 0,
+    isPlaying: false,
+    loop: true,
+    volume: 30,
+    panelOpen: false
+};
+
+function bgmLoadYouTubeAPI() {
+    if (window.YT && window.YT.Player) {
+        bgmInitPlayer();
+        return;
+    }
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    tag.onerror = function() {
+        console.warn('BGM: YouTube API 載入失敗，BGM 功能不可用');
+        document.getElementById('bgmTrackInfo').textContent = 'YouTube API 載入失敗';
+    };
+    document.head.appendChild(tag);
+}
+
+window.onYouTubeIframeAPIReady = function() {
+    bgmInitPlayer();
+};
+
+function bgmInitPlayer() {
+    const savedIdx = localStorage.getItem(CONFIG.STORAGE_PREFIX + 'bgm_track');
+    if (savedIdx !== null) bgmState.currentIndex = parseInt(savedIdx) || 0;
+    if (bgmState.currentIndex >= BGM_PLAYLIST.length) bgmState.currentIndex = 0;
+
+    bgmState.player = new YT.Player('bgm-yt-player', {
+        height: '100%',
+        width: '100%',
+        videoId: BGM_PLAYLIST[bgmState.currentIndex].id,
+        playerVars: {
+            autoplay: 0,
+            controls: 1,
+            disablekb: 1,
+            fs: 0,
+            modestbranding: 1,
+            rel: 0,
+            iv_load_policy: 3,
+            origin: window.location.origin
+        },
+        events: {
+            onReady: onBgmPlayerReady,
+            onStateChange: onBgmStateChange,
+            onError: onBgmError
+        }
+    });
+}
+
+function onBgmPlayerReady(event) {
+    bgmState.isReady = true;
+    const savedVol = localStorage.getItem(CONFIG.STORAGE_PREFIX + 'bgm_volume');
+    if (savedVol !== null) {
+        bgmState.volume = parseInt(savedVol) || 30;
+        document.getElementById('bgmVolume').value = bgmState.volume;
+        document.getElementById('bgmVolLabel').textContent = bgmState.volume;
+    }
+    event.target.setVolume(bgmState.volume);
+    bgmRenderPlaylist();
+    bgmUpdateUI();
+    console.log('BGM: 音樂系統就緒');
+}
+
+function onBgmStateChange(event) {
+    if (event.data === YT.PlayerState.ENDED) {
+        if (bgmState.loop) {
+            bgmNext();
+        } else {
+            bgmState.isPlaying = false;
+            bgmUpdateUI();
+        }
+    } else if (event.data === YT.PlayerState.PLAYING) {
+        bgmState.isPlaying = true;
+        bgmUpdateUI();
+    } else if (event.data === YT.PlayerState.PAUSED) {
+        bgmState.isPlaying = false;
+        bgmUpdateUI();
+    }
+}
+
+function onBgmError(event) {
+    const errorCodes = { 2: '無效的影片ID', 5: 'HTML5播放器錯誤', 100: '影片不存在', 101: '不允許嵌入', 150: '不允許嵌入' };
+    const msg = errorCodes[event.data] || '未知錯誤';
+    console.warn('BGM: 曲目載入失敗 (' + msg + ')，嘗試下一曲');
+    document.getElementById('bgmTrackInfo').textContent = '載入失敗: ' + msg;
+    setTimeout(function() { bgmNext(); }, 2000);
+}
+
+window.bgmTogglePanel = function() {
+    bgmState.panelOpen = !bgmState.panelOpen;
+    document.getElementById('bgmPanel').classList.toggle('open', bgmState.panelOpen);
+};
+
+window.bgmPlayPause = function() {
+    if (!bgmState.isReady) return;
+    if (bgmState.isPlaying) {
+        bgmState.player.pauseVideo();
+    } else {
+        bgmState.player.playVideo();
+    }
+};
+
+window.bgmNext = function() {
+    if (!bgmState.isReady) return;
+    bgmState.currentIndex = (bgmState.currentIndex + 1) % BGM_PLAYLIST.length;
+    bgmLoadTrack(bgmState.currentIndex);
+};
+
+window.bgmPrev = function() {
+    if (!bgmState.isReady) return;
+    bgmState.currentIndex = (bgmState.currentIndex - 1 + BGM_PLAYLIST.length) % BGM_PLAYLIST.length;
+    bgmLoadTrack(bgmState.currentIndex);
+};
+
+window.bgmToggleLoop = function() {
+    bgmState.loop = !bgmState.loop;
+    document.getElementById('bgmLoopBtn').classList.toggle('active', bgmState.loop);
+};
+
+window.bgmSetVolume = function(val) {
+    bgmState.volume = parseInt(val);
+    document.getElementById('bgmVolLabel').textContent = val;
+    if (bgmState.isReady) {
+        bgmState.player.setVolume(bgmState.volume);
+    }
+    localStorage.setItem(CONFIG.STORAGE_PREFIX + 'bgm_volume', bgmState.volume);
+};
+
+window.bgmLoadTrack = bgmLoadTrack;
+function bgmLoadTrack(index) {
+    if (!bgmState.isReady || index < 0 || index >= BGM_PLAYLIST.length) return;
+    const track = BGM_PLAYLIST[index];
+    bgmState.currentIndex = index;
+    bgmState.player.loadVideoById(track.id);
+    localStorage.setItem(CONFIG.STORAGE_PREFIX + 'bgm_track', index);
+    bgmUpdateUI();
+    bgmRenderPlaylist();
+}
+
+function bgmUpdateUI() {
+    const btn = document.getElementById('bgmPlayBtn');
+    const floatBtn = document.getElementById('bgmFloatBtn');
+    const trackInfo = document.getElementById('bgmTrackInfo');
+    const track = BGM_PLAYLIST[bgmState.currentIndex];
+
+    btn.innerHTML = bgmState.isPlaying ? '&#9208;' : '&#9654;';
+    floatBtn.classList.toggle('playing', bgmState.isPlaying);
+    floatBtn.innerHTML = bgmState.isPlaying ? '&#9835;' : '&#9834;';
+    trackInfo.textContent = (bgmState.currentIndex + 1) + '/' + BGM_PLAYLIST.length + ' - ' + track.title;
+}
+
+function bgmRenderPlaylist() {
+    const el = document.getElementById('bgmPlaylist');
+    el.innerHTML = BGM_PLAYLIST.map(function(track, i) {
+        return '<div class="bgm-playlist-item' + (i === bgmState.currentIndex ? ' active' : '') +
+            '" onclick="bgmLoadTrack(' + i + ')">' +
+            '<span class="track-num">' + (i + 1) + '.</span>' +
+            '<span>' + track.title + '</span></div>';
+    }).join('');
+}
+
+// 啟動 BGM 系統
+bgmLoadYouTubeAPI();
+
 </script>
 </body>
 </html>
